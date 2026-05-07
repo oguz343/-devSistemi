@@ -1,0 +1,111 @@
+@model StudentDashboardViewModel
+@{
+    ViewData["Title"] = "Öğrenci Paneli";
+    var totalAssignments = Model.Assignments.Count;
+    var submittedAssignments = Model.Assignments.Count(assignment => assignment.HasSubmission);
+    var pendingAssignments = Model.Assignments.Count(assignment => !assignment.HasSubmission && !assignment.IsExpired);
+    var expiredAssignments = Model.Assignments.Count(assignment => !assignment.HasSubmission && assignment.IsExpired);
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Öğrenci Paneli</h1>
+        <p>@Model.StudentFullName - @(!string.IsNullOrWhiteSpace(Model.ClassName) ? Model.ClassName : "Sınıf bilgisi yok")</p>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="metric-card">
+            <span class="metric-icon metric-blue metric-icon-homework" aria-hidden="true"></span>
+            <div>
+                <span class="metric-label">Toplam Ödev</span>
+                <strong>@totalAssignments</strong>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="metric-card">
+            <span class="metric-icon metric-green metric-icon-submit" aria-hidden="true"></span>
+            <div>
+                <span class="metric-label">Teslim Edilen</span>
+                <strong>@submittedAssignments</strong>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="metric-card">
+            <span class="metric-icon metric-amber metric-icon-clock" aria-hidden="true"></span>
+            <div>
+                <span class="metric-label">Bekleyen</span>
+                <strong>@pendingAssignments</strong>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="metric-card">
+            <span class="metric-icon metric-rose metric-icon-clock" aria-hidden="true"></span>
+            <div>
+                <span class="metric-label">Süresi Geçen</span>
+                <strong>@expiredAssignments</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content-panel">
+    <h2 class="h5 mb-3">Ödevlerim</h2>
+    @if (!Model.Assignments.Any())
+    {
+        <p class="text-muted mb-0">Sınıfınıza atanmış ödev bulunmuyor.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Başlık</th>
+                        <th>Ders</th>
+                        <th>Son Teslim</th>
+                        <th>Durum</th>
+                        <th>Not</th>
+                        <th class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var assignment in Model.Assignments)
+                    {
+                        <tr>
+                            <td>@assignment.Title</td>
+                            <td>@assignment.SubjectName</td>
+                            <td>@assignment.DueDate.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>
+                                @if (assignment.Grade.HasValue)
+                                {
+                                    <span class="badge text-bg-info">Notlandırıldı</span>
+                                }
+                                else if (assignment.HasSubmission)
+                                {
+                                    <span class="badge text-bg-success">Teslim Edildi</span>
+                                }
+                                else if (assignment.IsExpired)
+                                {
+                                    <span class="badge text-bg-danger">Süresi Geçti</span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-warning">Bekliyor</span>
+                                }
+                            </td>
+                            <td>@(assignment.Grade.HasValue ? assignment.Grade.Value.ToString("0.##") : "-")</td>
+                            <td class="text-end">
+                                <a asp-action="AssignmentDetails" asp-route-id="@assignment.AssignmentId" class="btn btn-sm btn-primary">Detay</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

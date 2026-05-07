@@ -1,0 +1,13 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Hata";
+}
+
+<section class="content-panel">
+    <h1 class="h4 text-danger">Beklenmeyen bir hata oluştu.</h1>
+    <p class="text-muted mb-0">İşlem sırasında sorun yaşandı. Lütfen tekrar deneyin.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p class="small text-muted mt-3 mb-0">İstek kodu: <code>@Model.RequestId</code></p>
+    }
+</section>

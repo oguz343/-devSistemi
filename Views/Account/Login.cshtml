@@ -1,0 +1,38 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Giriş Yap";
+    ViewData["BodyClass"] = "auth-page";
+}
+
+<div class="login-shell">
+    <section class="auth-card">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div class="mb-4">
+            <h1 class="mb-2">Giriş Yap</h1>
+            <p class="mb-0">Öğretmen, öğrenci veya veli hesabınızla devam edin.</p>
+        </div>
+        <form asp-action="Login" method="post" novalidate>
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="form-floating mb-3">
+                <input asp-for="UserNameOrStudentNumber" class="form-control" placeholder="Öğrenci numarası veya kullanıcı adı" autocomplete="username" />
+                <label asp-for="UserNameOrStudentNumber"></label>
+                <span asp-validation-for="UserNameOrStudentNumber" class="text-danger small"></span>
+            </div>
+            <div class="form-floating mb-3">
+                <input asp-for="Password" class="form-control" placeholder="Şifre" autocomplete="current-password" />
+                <label asp-for="Password"></label>
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+            <div class="form-check mb-4">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe" class="form-check-label"></label>
+            </div>
+            <button type="submit" class="btn btn-primary login-submit w-100">Giriş Yap</button>
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

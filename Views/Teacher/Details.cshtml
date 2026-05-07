@@ -1,0 +1,109 @@
+@using System.Globalization
+@model TeacherAssignmentDetailsViewModel
+@{
+    ViewData["Title"] = "Ödev Detayı";
+}
+
+<div class="page-heading">
+    <div>
+        <h1>@Model.Title</h1>
+        <div class="d-flex flex-wrap gap-2">
+            <span class="badge text-bg-primary">@Model.SubjectName</span>
+            <span class="badge text-bg-secondary">@Model.ClassName</span>
+            <span class="badge text-bg-light border">Son Teslim: @Model.DueDate.ToString("dd.MM.yyyy HH:mm")</span>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Düzenle</a>
+        <a asp-action="Assignments" class="btn btn-outline-primary">Ödevlere Dön</a>
+    </div>
+</div>
+
+<section class="content-panel mb-4">
+    <h2 class="h5 mb-3">Ödev Bilgileri</h2>
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <p>@Model.Description</p>
+    }
+    else
+    {
+        <p class="text-muted">Açıklama eklenmedi.</p>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.AssignmentFilePath))
+    {
+        <a asp-controller="Files" asp-action="Assignment" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Ödev Dosyasını İndir</a>
+    }
+</section>
+
+<section class="content-panel">
+    <h2 class="h5 mb-3">Teslimler ve Notlar</h2>
+    @if (!Model.Rows.Any())
+    {
+        <p class="text-muted mb-0">Bu sınıfta kayıtlı öğrenci bulunamadı.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Öğrenci</th>
+                        <th>Numara</th>
+                        <th>Durum</th>
+                        <th>Dosya</th>
+                        <th>Not</th>
+                        <th>Geri Bildirim</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        var gradeValue = row.Grade?.ToString("0.##", CultureInfo.InvariantCulture);
+                        <tr>
+                            <td>@row.StudentFullName</td>
+                            <td>@row.StudentNumber</td>
+                            <td>
+                                @if (row.SubmissionId.HasValue)
+                                {
+                                    <span class="badge text-bg-success">Teslim Edildi</span>
+                                    <div class="small text-muted">@row.SubmittedAt?.ToString("dd.MM.yyyy HH:mm")</div>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-warning">Bekleniyor</span>
+                                }
+                            </td>
+                            <td>
+                                @if (row.SubmissionId.HasValue)
+                                {
+                                    <a asp-controller="Files" asp-action="Submission" asp-route-id="@row.SubmissionId" class="btn btn-sm btn-outline-primary">Dosyayı İndir</a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Dosya yok</span>
+                                }
+                            </td>
+                            <td>
+                                @if (row.SubmissionId.HasValue)
+                                {
+                                    <form asp-action="GradeSubmission" method="post" class="grade-form">
+                                        <input type="hidden" name="submissionId" value="@row.SubmissionId" />
+                                        <input type="hidden" name="assignmentId" value="@Model.Id" />
+                                        <input name="grade" type="number" min="0" max="100" step="0.01" class="form-control form-control-sm grade-input" value="@gradeValue" />
+                                        <textarea name="teacherFeedback" rows="1" class="form-control form-control-sm mt-2" placeholder="Geri bildirim">@row.TeacherFeedback</textarea>
+                                        <button type="submit" class="btn btn-sm btn-primary mt-2">Kaydet</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td class="text-muted">@(!string.IsNullOrWhiteSpace(row.TeacherFeedback) ? row.TeacherFeedback : "-")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

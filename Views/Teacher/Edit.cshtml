@@ -1,0 +1,72 @@
+@model EditAssignmentViewModel
+@{
+    ViewData["Title"] = "Ödevi Düzenle";
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Ödevi Düzenle</h1>
+        <p>Ödev bilgilerini güncelleyin.</p>
+    </div>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-primary">Detaya Dön</a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-8">
+        <section class="content-panel">
+            <form asp-action="Edit" method="post" enctype="multipart/form-data" novalidate>
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label asp-for="Title" class="form-label"></label>
+                        <input asp-for="Title" class="form-control" />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="SubjectId" class="form-label"></label>
+                        <select asp-for="SubjectId" asp-items="Model.Subjects" class="form-select">
+                            <option value="">Ders seçin</option>
+                        </select>
+                        <span asp-validation-for="SubjectId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="ClassName" class="form-label"></label>
+                        <input asp-for="ClassName" class="form-control" />
+                        <span asp-validation-for="ClassName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="DueDate" class="form-label"></label>
+                        <input asp-for="DueDate" type="datetime-local" class="form-control" />
+                        <span asp-validation-for="DueDate" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="AssignmentFile" class="form-label"></label>
+                        <input asp-for="AssignmentFile" type="file" class="form-control" />
+                        <span asp-validation-for="AssignmentFile" class="text-danger small"></span>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(Model.CurrentFilePath))
+                    {
+                        <div class="col-12">
+                            <span class="form-label d-block">Mevcut Dosya</span>
+                            <a asp-controller="Files" asp-action="Assignment" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">@Model.CurrentOriginalFileName</a>
+                        </div>
+                    }
+                    <div class="col-12">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" rows="5" class="form-control"></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+                    <button type="submit" class="btn btn-primary">Güncelle</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

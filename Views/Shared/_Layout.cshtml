@@ -1,0 +1,142 @@
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var currentUser = isAuthenticated ? await UserManager.GetUserAsync(User) : null;
+    var displayName = string.IsNullOrWhiteSpace(currentUser?.FullName) ? User.Identity?.Name : currentUser?.FullName;
+    var controllerName = ViewContext.RouteData.Values["controller"]?.ToString();
+    var actionName = ViewContext.RouteData.Values["action"]?.ToString();
+    var bodyClass = ViewData["BodyClass"] as string ?? string.Empty;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Ödev Takip Sistemi</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="@bodyClass">
+    @if (isAuthenticated)
+    {
+        <div class="app-shell">
+            <aside class="app-sidebar" aria-label="Ana menü">
+                <div class="sidebar-brand">
+                    <span class="brand-mark" aria-hidden="true"></span>
+                    <span>Ödev Takip</span>
+                </div>
+
+                <nav class="sidebar-nav">
+                    @if (User.IsInRole(AppRoles.Teacher))
+                    {
+                        <a class="sidebar-link @(controllerName == "Teacher" && actionName == "Dashboard" ? "active" : "")" asp-controller="Teacher" asp-action="Dashboard">
+                            <span class="nav-icon nav-icon-dashboard" aria-hidden="true"></span>
+                            Panel
+                        </a>
+                        <a class="sidebar-link @(controllerName == "Teacher" && actionName == "Assignments" ? "active" : "")" asp-controller="Teacher" asp-action="Assignments">
+                            <span class="nav-icon nav-icon-assignment" aria-hidden="true"></span>
+                            Ödevler
+                        </a>
+                        <a class="sidebar-link @(controllerName == "Teacher" && actionName == "Students" ? "active" : "")" asp-controller="Teacher" asp-action="Students">
+                            <span class="nav-icon nav-icon-student" aria-hidden="true"></span>
+                            Öğrenciler
+                        </a>
+                        <a class="sidebar-link @(controllerName == "Teacher" && actionName == "CreateStudent" ? "active" : "")" asp-controller="Teacher" asp-action="CreateStudent">
+                            <span class="nav-icon nav-icon-add" aria-hidden="true"></span>
+                            Öğrenci Ekle
+                        </a>
+                        <a class="sidebar-link @(controllerName == "Teacher" && actionName == "ImportStudents" ? "active" : "")" asp-controller="Teacher" asp-action="ImportStudents">
+                            <span class="nav-icon nav-icon-import" aria-hidden="true"></span>
+                            Excel Aktarım
+                        </a>
+                    }
+                    else if (User.IsInRole(AppRoles.Student))
+                    {
+                        <a class="sidebar-link @(controllerName == "Student" && actionName == "Dashboard" ? "active" : "")" asp-controller="Student" asp-action="Dashboard">
+                            <span class="nav-icon nav-icon-dashboard" aria-hidden="true"></span>
+                            Panelim
+                        </a>
+                    }
+                    else if (User.IsInRole(AppRoles.Parent))
+                    {
+                        <a class="sidebar-link @(controllerName == "Parent" && actionName == "Dashboard" ? "active" : "")" asp-controller="Parent" asp-action="Dashboard">
+                            <span class="nav-icon nav-icon-dashboard" aria-hidden="true"></span>
+                            Veli Paneli
+                        </a>
+                    }
+                </nav>
+
+                <div class="sidebar-account">
+                    <div class="account-avatar" aria-hidden="true">@((displayName ?? "K").Trim().FirstOrDefault())</div>
+                    <div class="account-meta">
+                        <span>@displayName</span>
+                        <form asp-controller="Account" asp-action="Logout" method="post">
+                            <button type="submit">Çıkış Yap</button>
+                        </form>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="app-main">
+                <div class="app-content">
+                    @if (TempData["Success"] is string successMessage)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                            @successMessage
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                        </div>
+                    }
+                    @if (TempData["Error"] is string errorMessage)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                            @errorMessage
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                        </div>
+                    }
+
+                    <main role="main">
+                        @RenderBody()
+                    </main>
+                </div>
+
+                <footer class="app-footer">
+                    © 2026 - Ödev Takip Sistemi
+                </footer>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="public-shell">
+            <main role="main" class="public-main">
+                @if (TempData["Success"] is string successMessage)
+                {
+                    <div class="alert alert-success alert-dismissible fade show shadow-sm public-alert" role="alert">
+                        @successMessage
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                    </div>
+                }
+                @if (TempData["Error"] is string errorMessage)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show shadow-sm public-alert" role="alert">
+                        @errorMessage
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+
+            <footer class="public-footer">
+                © 2026 - Ödev Takip Sistemi
+            </footer>
+        </div>
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

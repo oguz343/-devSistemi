@@ -1,0 +1,94 @@
+@model StudentAssignmentDetailsViewModel
+@{
+    ViewData["Title"] = "Ödev Detayı";
+}
+
+<div class="page-heading">
+    <div>
+        <h1>@Model.Title</h1>
+        <div class="d-flex flex-wrap gap-2">
+            <span class="badge text-bg-primary">@Model.SubjectName</span>
+            <span class="badge text-bg-secondary">@Model.ClassName</span>
+            <span class="badge text-bg-light border">Son Teslim: @Model.DueDate.ToString("dd.MM.yyyy HH:mm")</span>
+        </div>
+    </div>
+    <a asp-action="Dashboard" class="btn btn-outline-primary">Panele Dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-6">
+        <section class="content-panel h-100">
+            <h2 class="h5 mb-3">Ödev Bilgileri</h2>
+            @if (!string.IsNullOrWhiteSpace(Model.Description))
+            {
+                <p>@Model.Description</p>
+            }
+            else
+            {
+                <p class="text-muted">Açıklama eklenmedi.</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.AssignmentOriginalFileName))
+            {
+                <a asp-controller="Files" asp-action="Assignment" asp-route-id="@Model.AssignmentId" class="btn btn-sm btn-outline-primary">Ödev Dosyasını İndir</a>
+            }
+        </section>
+    </div>
+    <div class="col-12 col-lg-6">
+        <section class="content-panel h-100">
+            <h2 class="h5 mb-3">Teslim Durumu</h2>
+            @if (Model.SubmissionId.HasValue)
+            {
+                <dl class="row mb-3">
+                    <dt class="col-sm-5">Teslim Dosyası</dt>
+                    <dd class="col-sm-7">
+                        <a asp-controller="Files" asp-action="Submission" asp-route-id="@Model.SubmissionId" class="btn btn-sm btn-outline-primary">Dosyayı İndir</a>
+                    </dd>
+                    <dt class="col-sm-5">Teslim Tarihi</dt>
+                    <dd class="col-sm-7">@Model.SubmittedAt?.ToString("dd.MM.yyyy HH:mm")</dd>
+                    <dt class="col-sm-5">Not</dt>
+                    <dd class="col-sm-7">@(Model.Grade.HasValue ? Model.Grade.Value.ToString("0.##") : "Henüz not verilmedi")</dd>
+                    <dt class="col-sm-5">Geri Bildirim</dt>
+                    <dd class="col-sm-7">@(!string.IsNullOrWhiteSpace(Model.TeacherFeedback) ? Model.TeacherFeedback : "-")</dd>
+                </dl>
+                @if (!string.IsNullOrWhiteSpace(Model.SubmissionDescription))
+                {
+                    <p class="text-muted mb-0">@Model.SubmissionDescription</p>
+                }
+            }
+            else
+            {
+                <p class="text-muted">Henüz teslim yapılmadı.</p>
+            }
+        </section>
+    </div>
+</div>
+
+<section class="content-panel mt-4">
+    <h2 class="h5 mb-3">Dosya Yükle</h2>
+    @if (Model.IsExpired)
+    {
+        <div class="alert alert-warning mb-0">Son teslim tarihi geçtiği için dosya yüklenemez.</div>
+    }
+    else
+    {
+        <form asp-action="Submit" method="post" enctype="multipart/form-data" novalidate>
+            <input type="hidden" asp-for="SubmitHomework.AssignmentId" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="mb-3">
+                <label asp-for="SubmitHomework.SubmissionFile" class="form-label"></label>
+                <input asp-for="SubmitHomework.SubmissionFile" type="file" class="form-control" />
+                <span asp-validation-for="SubmitHomework.SubmissionFile" class="text-danger small"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="SubmitHomework.Description" class="form-label"></label>
+                <textarea asp-for="SubmitHomework.Description" rows="4" class="form-control"></textarea>
+                <span asp-validation-for="SubmitHomework.Description" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Teslim Et</button>
+        </form>
+    }
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

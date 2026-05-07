@@ -1,0 +1,50 @@
+@model IReadOnlyList<TeacherStudentListItemViewModel>
+@{
+    ViewData["Title"] = "Öğrenciler";
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Öğrenciler</h1>
+        <p>Kayıtlı öğrenciler ve bağlı veli hesapları.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="CreateStudent" class="btn btn-primary">Öğrenci Ekle</a>
+        <a asp-action="ImportStudents" class="btn btn-outline-primary">Excel ile Aktar</a>
+    </div>
+</div>
+
+<section class="content-panel">
+    @if (!Model.Any())
+    {
+        <p class="text-muted mb-0">Henüz öğrenci kaydı yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Öğrenci Numarası</th>
+                        <th>Ad Soyad</th>
+                        <th>Sınıf</th>
+                        <th>Veli</th>
+                        <th>Veli Kullanıcı Adı</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var student in Model)
+                    {
+                        <tr>
+                            <td>@student.StudentNumber</td>
+                            <td>@student.FullName</td>
+                            <td>@student.ClassName</td>
+                            <td>@student.ParentFullName</td>
+                            <td>@student.ParentUserName</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

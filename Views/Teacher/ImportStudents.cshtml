@@ -1,0 +1,95 @@
+@model ImportStudentsViewModel
+@{
+    ViewData["Title"] = "Öğrencileri İçe Aktar";
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Öğrencileri İçe Aktar</h1>
+        <p>Excel dosyasındaki öğrenci kayıtlarını sınıfa toplu olarak ekleyin.</p>
+    </div>
+    <a asp-action="Students" class="btn btn-outline-primary">Öğrencilere Dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-5">
+        <section class="content-panel">
+            <form asp-action="ImportStudents" method="post" enctype="multipart/form-data" novalidate>
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <div class="mb-3">
+                    <label asp-for="ClassName" class="form-label"></label>
+                    <input asp-for="ClassName" class="form-control" placeholder="Örn. 10-A" />
+                    <span asp-validation-for="ClassName" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="ExcelFile" class="form-label"></label>
+                    <input asp-for="ExcelFile" type="file" accept=".xlsx,.xls" class="form-control" />
+                    <span asp-validation-for="ExcelFile" class="text-danger small"></span>
+                </div>
+                <div class="excel-format small mb-4">
+                    Beklenen sütun başlıkları: <code>Ad</code>, <code>Soyad</code>, <code>Öğrenci Numarası</code>, <code>Şifre</code>, <code>Veli Adı</code>. Ek sütunlar yok sayılır.
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Dosya Yükle</button>
+            </form>
+        </section>
+    </div>
+    <div class="col-12 col-lg-7">
+        <section class="content-panel">
+            <h2 class="h5 mb-3">Aktarım Sonuçları</h2>
+            @if (!Model.Results.Any())
+            {
+                <p class="text-muted mb-0">Henüz aktarım yapılmadı.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Satır</th>
+                                <th>Öğrenci</th>
+                                <th>Numara</th>
+                                <th>Durum</th>
+                                <th>Veli Bilgisi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var result in Model.Results)
+                            {
+                                <tr>
+                                    <td>@result.RowNumber</td>
+                                    <td>@result.StudentFullName</td>
+                                    <td>@result.StudentNumber</td>
+                                    <td>
+                                        <span class="badge @(result.IsSuccess ? "text-bg-success" : "text-bg-danger")">
+                                            @(result.IsSuccess ? "Başarılı" : "Hata")
+                                        </span>
+                                        <div class="small text-muted mt-1">@result.Message</div>
+                                    </td>
+                                    <td>
+                                        @if (result.IsSuccess)
+                                        {
+                                            <div>@result.ParentUserName</div>
+                                            @if (!string.IsNullOrWhiteSpace(result.TemporaryParentPassword))
+                                            {
+                                                <div class="small text-muted">Geçici şifre: @result.TemporaryParentPassword</div>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

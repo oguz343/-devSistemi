@@ -1,0 +1,10 @@
+bin/
+obj/
+logs/
+*.db
+*.db-shm
+*.db-wal
+wwwroot/uploads/assignments/*
+wwwroot/uploads/submissions/*
+!wwwroot/uploads/assignments/.gitkeep
+!wwwroot/uploads/submissions/.gitkeep

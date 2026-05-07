@@ -1,0 +1,93 @@
+@model ParentDashboardViewModel
+@{
+    ViewData["Title"] = "Veli Paneli";
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Veli Paneli</h1>
+        <p>@Model.ParentFullName</p>
+    </div>
+</div>
+
+@if (!Model.Children.Any())
+{
+    <section class="content-panel">
+        <p class="text-muted mb-0">Hesabınıza bağlı öğrenci bulunmuyor.</p>
+    </section>
+}
+else
+{
+    @foreach (var child in Model.Children)
+    {
+        <section class="content-panel mb-4">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2 mb-3">
+                <div>
+                    <h2 class="h5 mb-1">@child.StudentFullName</h2>
+                    <div class="text-muted small">Numara: @child.StudentNumber - Sınıf: @child.ClassName</div>
+                </div>
+            </div>
+            @if (!child.Homeworks.Any())
+            {
+                <p class="text-muted mb-0">Bu öğrenci için atanmış ödev bulunmuyor.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Ödev</th>
+                                <th>Ders</th>
+                                <th>Son Teslim</th>
+                                <th>Durum</th>
+                                <th>Not</th>
+                                <th>Dosya</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var homework in child.Homeworks)
+                            {
+                                <tr>
+                                    <td>@homework.Title</td>
+                                    <td>@homework.SubjectName</td>
+                                    <td>@homework.DueDate.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>
+                                        @if (homework.Grade.HasValue)
+                                        {
+                                            <span class="badge text-bg-info">Notlandırıldı</span>
+                                        }
+                                        else if (homework.SubmissionId.HasValue)
+                                        {
+                                            <span class="badge text-bg-success">Teslim Edildi</span>
+                                            <div class="small text-muted">@homework.SubmittedAt?.ToString("dd.MM.yyyy HH:mm")</div>
+                                        }
+                                        else if (homework.IsExpired)
+                                        {
+                                            <span class="badge text-bg-danger">Süresi Geçti</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge text-bg-warning">Bekliyor</span>
+                                        }
+                                    </td>
+                                    <td>@(homework.Grade.HasValue ? homework.Grade.Value.ToString("0.##") : "-")</td>
+                                    <td>
+                                        @if (homework.SubmissionId.HasValue)
+                                        {
+                                            <a asp-controller="Files" asp-action="Submission" asp-route-id="@homework.SubmissionId" class="btn btn-sm btn-outline-primary">Teslim Dosyasını İndir</a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    }
+}

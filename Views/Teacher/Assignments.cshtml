@@ -1,0 +1,57 @@
+@model IReadOnlyList<TeacherAssignmentSummaryViewModel>
+@{
+    ViewData["Title"] = "Ödevler";
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Ödevler</h1>
+        <p>Oluşturduğunuz ödevleri ve teslim durumlarını görüntüleyin.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">Yeni Ödev</a>
+</div>
+
+<section class="content-panel">
+    @if (!Model.Any())
+    {
+        <p class="text-muted mb-0">Henüz ödev oluşturulmadı.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Başlık</th>
+                        <th>Ders</th>
+                        <th>Sınıf</th>
+                        <th>Son Teslim</th>
+                        <th>Teslim</th>
+                        <th class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var assignment in Model)
+                    {
+                        <tr>
+                            <td>@assignment.Title</td>
+                            <td>@assignment.SubjectName</td>
+                            <td>@assignment.ClassName</td>
+                            <td>@assignment.DueDate.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@assignment.SubmissionCount</td>
+                            <td class="text-end">
+                                <div class="d-flex flex-wrap justify-content-end gap-2">
+                                    <a asp-action="Details" asp-route-id="@assignment.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+                                    <a asp-action="Edit" asp-route-id="@assignment.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                                    <form asp-action="Delete" asp-route-id="@assignment.Id" method="post" onsubmit="return confirm('Bu ödevi silmek istediğinize emin misiniz?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
