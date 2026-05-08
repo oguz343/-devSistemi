@@ -1,0 +1,65 @@
+@model EditTeacherViewModel
+@{
+    ViewData["Title"] = "Öğretmeni Düzenle";
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Öğretmeni Düzenle</h1>
+        <p>Öğretmen bilgilerini ve branşını güncelleyin. Şifre alanı doldurulursa tek kullanımlık geçici şifre verilir.</p>
+    </div>
+    <a asp-action="Teachers" class="btn btn-outline-primary">Öğretmenlere Dön</a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-8">
+        <section class="content-panel">
+            <form asp-action="EditTeacher" method="post" novalidate>
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label asp-for="FirstName" class="form-label"></label>
+                        <input asp-for="FirstName" class="form-control" autocomplete="given-name" />
+                        <span asp-validation-for="FirstName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="LastName" class="form-label"></label>
+                        <input asp-for="LastName" class="form-control" autocomplete="family-name" />
+                        <span asp-validation-for="LastName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="UserName" class="form-label"></label>
+                        <input asp-for="UserName" class="form-control" autocomplete="username" />
+                        <span asp-validation-for="UserName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" autocomplete="email" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="BranchSubjectId" class="form-label"></label>
+                        <select asp-for="BranchSubjectId" asp-items="Model.Subjects" class="form-select">
+                            <option value="">Branş dersi seçin</option>
+                        </select>
+                        <span asp-validation-for="BranchSubjectId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="NewPassword" class="form-label"></label>
+                        <input asp-for="NewPassword" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="NewPassword" class="text-danger small"></span>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a asp-action="Teachers" class="btn btn-outline-secondary">Vazgeç</a>
+                    <button type="submit" class="btn btn-primary">Güncelle</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

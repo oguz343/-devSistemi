@@ -28,6 +28,11 @@ public class HomeController : Controller
             return RedirectToAction("Login", "Account");
         }
 
+        if (User.IsInRole(AppRoles.Admin))
+        {
+            return RedirectToAction("Dashboard", "Admin");
+        }
+
         if (User.IsInRole(AppRoles.Teacher))
         {
             return RedirectToAction("Dashboard", "Teacher");

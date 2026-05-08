@@ -1,9 +1,10 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using SchoolHomeworkTracking.ViewModels.Shared;
 
 namespace SchoolHomeworkTracking.ViewModels.Teacher;
 
-public class CreateAssignmentViewModel
+public class CreateAssignmentViewModel : IClassSelectionViewModel
 {
     [Required(ErrorMessage = "Başlık alanı zorunludur.")]
     [StringLength(150, ErrorMessage = "Başlık en fazla 150 karakter olabilir.")]
@@ -18,10 +19,13 @@ public class CreateAssignmentViewModel
     [Display(Name = "Ders")]
     public int? SubjectId { get; set; }
 
-    [Required(ErrorMessage = "Sınıf alanı zorunludur.")]
-    [StringLength(30, ErrorMessage = "Sınıf en fazla 30 karakter olabilir.")]
+    [Required(ErrorMessage = "Sınıf seviyesi seçilmelidir.")]
     [Display(Name = "Sınıf")]
-    public string ClassName { get; set; } = string.Empty;
+    public string Grade { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Şube seçilmelidir.")]
+    [Display(Name = "Şube")]
+    public string Branch { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Son teslim tarihi zorunludur.")]
     [Display(Name = "Son Teslim Tarihi")]
@@ -31,4 +35,8 @@ public class CreateAssignmentViewModel
     public IFormFile? AssignmentFile { get; set; }
 
     public IEnumerable<SelectListItem> Subjects { get; set; } = new List<SelectListItem>();
+
+    public IEnumerable<SelectListItem> GradeOptions { get; set; } = new List<SelectListItem>();
+
+    public IEnumerable<SelectListItem> BranchOptions { get; set; } = new List<SelectListItem>();
 }

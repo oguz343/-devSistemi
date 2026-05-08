@@ -6,15 +6,16 @@
 <div class="page-heading">
     <div>
         <h1>Öğretmen Paneli</h1>
-        <p>Ödevleri, teslimleri ve öğrenci kayıtlarını yönetin.</p>
+        <p>Ödevleri, teslimleri, öğrencileri ve sınıf duyurularını yönetin.</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
         <a asp-action="Create" class="btn btn-primary">Yeni Ödev</a>
+        <a asp-action="Announcements" class="btn btn-outline-primary">Duyuru Yayınla</a>
         <a asp-action="CreateStudent" class="btn btn-outline-primary">Öğrenci Ekle</a>
     </div>
 </div>
 
-<div class="row g-3 mb-4">
+<div class="row g-4 mb-4">
     <div class="col-12 col-sm-6 col-xl-3">
         <div class="metric-card">
             <span class="metric-icon metric-blue metric-icon-homework" aria-hidden="true"></span>
@@ -44,7 +45,7 @@
     </div>
     <div class="col-12 col-sm-6 col-xl-3">
         <div class="metric-card">
-            <span class="metric-icon metric-rose metric-icon-clock" aria-hidden="true"></span>
+            <span class="metric-icon metric-rose metric-icon-key" aria-hidden="true"></span>
             <div>
                 <span class="metric-label">Not Bekleyen</span>
                 <strong>@Model.UngradedSubmissionCount</strong>
@@ -53,45 +54,69 @@
     </div>
 </div>
 
-<section class="content-panel">
-    <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
-        <h2 class="h5 mb-0">Son Ödevler</h2>
-        <a asp-action="Assignments" class="btn btn-sm btn-outline-secondary">Tümünü Gör</a>
+<div class="row g-4">
+    <div class="col-12 col-xl-7">
+        <section class="content-panel card border-0 shadow-lg rounded-4 h-100">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 mb-0">Son Ödevler</h2>
+                <a asp-action="Assignments" class="btn btn-sm btn-outline-secondary">Tümünü Gör</a>
+            </div>
+            @if (!Model.RecentAssignments.Any())
+            {
+                <p class="text-muted mb-0">Henüz ödev oluşturulmadı.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Başlık</th>
+                                <th>Ders</th>
+                                <th>Sınıf</th>
+                                <th>Son Teslim</th>
+                                <th class="text-end">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var assignment in Model.RecentAssignments)
+                            {
+                                <tr>
+                                    <td>@assignment.Title</td>
+                                    <td>@assignment.SubjectName</td>
+                                    <td>@assignment.ClassName</td>
+                                    <td>@assignment.DueDate.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td class="text-end">
+                                        <a asp-action="Details" asp-route-id="@assignment.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
     </div>
-    @if (!Model.RecentAssignments.Any())
-    {
-        <p class="text-muted mb-0">Henüz ödev oluşturulmadı.</p>
-    }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table align-middle">
-                <thead>
-                    <tr>
-                        <th>Başlık</th>
-                        <th>Ders</th>
-                        <th>Sınıf</th>
-                        <th>Son Teslim</th>
-                        <th>Teslim</th>
-                        <th class="text-end">İşlem</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var assignment in Model.RecentAssignments)
-                    {
-                        <tr>
-                            <td>@assignment.Title</td>
-                            <td>@assignment.SubjectName</td>
-                            <td>@assignment.ClassName</td>
-                            <td>@assignment.DueDate.ToString("dd.MM.yyyy HH:mm")</td>
-                            <td>@assignment.SubmissionCount</td>
-                            <td class="text-end">
-                                <a asp-action="Details" asp-route-id="@assignment.Id" class="btn btn-sm btn-outline-primary">Detay</a>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
-</section>
+    <div class="col-12 col-xl-5">
+        <section class="content-panel card border-0 shadow-lg rounded-4 h-100">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 mb-0">Hızlı İşlemler</h2>
+                <a asp-action="Students" class="btn btn-sm btn-outline-secondary">Öğrenciler</a>
+            </div>
+            <div class="list-group list-group-flush">
+                <a asp-action="Create" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                    <span>Yeni ödev oluştur</span>
+                    <span class="badge text-bg-primary">Ödev</span>
+                </a>
+                <a asp-action="ImportStudents" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                    <span>Excel ile öğrenci aktar</span>
+                    <span class="badge text-bg-success">Excel</span>
+                </a>
+                <a asp-action="Announcements" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                    <span>Sınıfa duyuru yayınla</span>
+                    <span class="badge text-bg-info">Duyuru</span>
+                </a>
+            </div>
+        </section>
+    </div>
+</div>

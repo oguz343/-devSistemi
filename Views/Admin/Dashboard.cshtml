@@ -1,0 +1,92 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Yönetici Paneli";
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Yönetici Paneli</h1>
+        <p>Dersleri, öğretmenleri ve okul sisteminin temel ayarlarını yönetin.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="CreateTeacher" class="btn btn-primary">Öğretmen Ekle</a>
+        <a asp-action="Passwords" class="btn btn-outline-primary">Şifre Yönetimi</a>
+        <a asp-action="CreateSubject" class="btn btn-outline-primary">Ders Ekle</a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="metric-card">
+            <span class="metric-icon metric-blue metric-icon-homework" aria-hidden="true"></span>
+            <div>
+                <span class="metric-label">Ders</span>
+                <strong>@Model.SubjectCount</strong>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="metric-card">
+            <span class="metric-icon metric-green metric-icon-teacher" aria-hidden="true"></span>
+            <div>
+                <span class="metric-label">Öğretmen</span>
+                <strong>@Model.TeacherCount</strong>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="metric-card">
+            <span class="metric-icon metric-amber metric-icon-student" aria-hidden="true"></span>
+            <div>
+                <span class="metric-label">Öğrenci</span>
+                <strong>@Model.StudentCount</strong>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="metric-card">
+            <span class="metric-icon metric-rose metric-icon-key" aria-hidden="true"></span>
+            <div>
+                <span class="metric-label">Şifre Talebi</span>
+                <strong>@Model.PendingPasswordRequestCount</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content-panel card border-0 shadow-lg rounded-4">
+    <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h5 mb-0">Öğretmenler</h2>
+        <a asp-action="Teachers" class="btn btn-sm btn-outline-secondary">Tümünü Gör</a>
+    </div>
+    @if (!Model.RecentTeachers.Any())
+    {
+        <p class="text-muted mb-0">Henüz öğretmen hesabı bulunmuyor.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Ad Soyad</th>
+                        <th>Kullanıcı Adı</th>
+                        <th>Branş</th>
+                        <th>Ödev</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var teacher in Model.RecentTeachers)
+                    {
+                        <tr>
+                            <td>@teacher.FullName</td>
+                            <td>@teacher.UserName</td>
+                            <td>@teacher.BranchSubjectName</td>
+                            <td>@teacher.AssignmentCount</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

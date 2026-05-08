@@ -6,7 +6,7 @@
 <div class="page-heading">
     <div>
         <h1>Öğrencileri İçe Aktar</h1>
-        <p>Excel dosyasındaki öğrenci kayıtlarını sınıfa toplu olarak ekleyin.</p>
+        <p>Excel dosyasındaki öğrenci kayıtlarını seçilen sınıfa toplu olarak ekleyin.</p>
     </div>
     <a asp-action="Students" class="btn btn-outline-primary">Öğrencilere Dön</a>
 </div>
@@ -16,10 +16,21 @@
         <section class="content-panel">
             <form asp-action="ImportStudents" method="post" enctype="multipart/form-data" novalidate>
                 <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-                <div class="mb-3">
-                    <label asp-for="ClassName" class="form-label"></label>
-                    <input asp-for="ClassName" class="form-control" placeholder="Örn. 10-A" />
-                    <span asp-validation-for="ClassName" class="text-danger small"></span>
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label asp-for="Grade" class="form-label"></label>
+                        <select asp-for="Grade" asp-items="Model.GradeOptions" class="form-select">
+                            <option value="">Seçin</option>
+                        </select>
+                        <span asp-validation-for="Grade" class="text-danger small"></span>
+                    </div>
+                    <div class="col-6">
+                        <label asp-for="Branch" class="form-label"></label>
+                        <select asp-for="Branch" asp-items="Model.BranchOptions" class="form-select">
+                            <option value="">Seçin</option>
+                        </select>
+                        <span asp-validation-for="Branch" class="text-danger small"></span>
+                    </div>
                 </div>
                 <div class="mb-3">
                     <label asp-for="ExcelFile" class="form-label"></label>
@@ -27,7 +38,7 @@
                     <span asp-validation-for="ExcelFile" class="text-danger small"></span>
                 </div>
                 <div class="excel-format small mb-4">
-                    Beklenen sütun başlıkları: <code>Ad</code>, <code>Soyad</code>, <code>Öğrenci Numarası</code>, <code>Şifre</code>, <code>Veli Adı</code>. Ek sütunlar yok sayılır.
+                    Başlıklar esnek okunur: <code>Ad</code>, <code>Soyad</code>, <code>Ad Soyad</code>, <code>Öğrenci No</code>, <code>Şifre</code>, <code>Veli Adı</code>. Şifre yoksa sistem tek kullanımlık geçici şifre üretir.
                 </div>
                 <button type="submit" class="btn btn-primary w-100">Dosya Yükle</button>
             </form>
@@ -50,7 +61,7 @@
                                 <th>Öğrenci</th>
                                 <th>Numara</th>
                                 <th>Durum</th>
-                                <th>Veli Bilgisi</th>
+                                <th>Giriş Bilgileri</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -69,7 +80,9 @@
                                     <td>
                                         @if (result.IsSuccess)
                                         {
-                                            <div>@result.ParentUserName</div>
+                                            <div>Öğrenci: @result.StudentNumber</div>
+                                            <div class="small text-muted">Geçici öğrenci şifresi: @result.TemporaryStudentPassword</div>
+                                            <div class="mt-2">Veli: @result.ParentUserName</div>
                                             @if (!string.IsNullOrWhiteSpace(result.TemporaryParentPassword))
                                             {
                                                 <div class="small text-muted">Geçici şifre: @result.TemporaryParentPassword</div>

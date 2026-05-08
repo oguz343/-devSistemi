@@ -1,0 +1,52 @@
+@model IReadOnlyList<SubjectListItemViewModel>
+@{
+    ViewData["Title"] = "Ders Yönetimi";
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Ders Yönetimi</h1>
+        <p>Ödevlerde ve öğretmen branşlarında kullanılacak dersleri yönetin.</p>
+    </div>
+    <a asp-action="CreateSubject" class="btn btn-primary">Ders Ekle</a>
+</div>
+
+<section class="content-panel">
+    @if (!Model.Any())
+    {
+        <p class="text-muted mb-0">Henüz ders kaydı yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Ders Adı</th>
+                        <th>Ödev</th>
+                        <th>Öğretmen</th>
+                        <th class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var subject in Model)
+                    {
+                        <tr>
+                            <td>@subject.Name</td>
+                            <td>@subject.AssignmentCount</td>
+                            <td>@subject.TeacherCount</td>
+                            <td class="text-end">
+                                <div class="d-flex flex-wrap justify-content-end gap-2">
+                                    <a asp-action="EditSubject" asp-route-id="@subject.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                                    <form asp-action="DeleteSubject" asp-route-id="@subject.Id" method="post" onsubmit="return confirm('Bu dersi silmek istediğinize emin misiniz?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

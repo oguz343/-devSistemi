@@ -5,11 +5,11 @@
 }
 
 <div class="login-shell">
-    <section class="auth-card">
+    <section class="auth-card card border-0 shadow-lg rounded-4">
         <span class="brand-mark" aria-hidden="true"></span>
         <div class="mb-4">
             <h1 class="mb-2">Giriş Yap</h1>
-            <p class="mb-0">Öğretmen, öğrenci veya veli hesabınızla devam edin.</p>
+            <p class="mb-0">Yönetici, öğretmen, öğrenci veya veli hesabınızla devam edin.</p>
         </div>
         <form asp-action="Login" method="post" novalidate>
             <input type="hidden" asp-for="ReturnUrl" />
@@ -24,9 +24,12 @@
                 <label asp-for="Password"></label>
                 <span asp-validation-for="Password" class="text-danger small"></span>
             </div>
-            <div class="form-check mb-4">
-                <input asp-for="RememberMe" class="form-check-input" />
-                <label asp-for="RememberMe" class="form-check-label"></label>
+            <div class="d-flex justify-content-between align-items-center gap-3 mb-4">
+                <div class="form-check mb-0">
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label asp-for="RememberMe" class="form-check-label"></label>
+                </div>
+                <a asp-action="ForgotPassword" class="small fw-semibold">Şifremi Unuttum</a>
             </div>
             <button type="submit" class="btn btn-primary login-submit w-100">Giriş Yap</button>
         </form>

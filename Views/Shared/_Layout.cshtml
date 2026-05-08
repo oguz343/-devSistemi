@@ -28,7 +28,26 @@
                 </div>
 
                 <nav class="sidebar-nav">
-                    @if (User.IsInRole(AppRoles.Teacher))
+                    @if (User.IsInRole(AppRoles.Admin))
+                    {
+                        <a class="sidebar-link @(controllerName == "Admin" && actionName == "Dashboard" ? "active" : "")" asp-controller="Admin" asp-action="Dashboard">
+                            <span class="nav-icon nav-icon-dashboard" aria-hidden="true"></span>
+                            Yönetici Paneli
+                        </a>
+                        <a class="sidebar-link @(controllerName == "Admin" && (actionName == "Subjects" || actionName == "CreateSubject" || actionName == "EditSubject") ? "active" : "")" asp-controller="Admin" asp-action="Subjects">
+                            <span class="nav-icon nav-icon-subject" aria-hidden="true"></span>
+                            Ders Yönetimi
+                        </a>
+                        <a class="sidebar-link @(controllerName == "Admin" && (actionName == "Teachers" || actionName == "CreateTeacher" || actionName == "EditTeacher") ? "active" : "")" asp-controller="Admin" asp-action="Teachers">
+                            <span class="nav-icon nav-icon-teacher" aria-hidden="true"></span>
+                            Öğretmenler
+                        </a>
+                        <a class="sidebar-link @(controllerName == "Admin" && actionName == "Passwords" ? "active" : "")" asp-controller="Admin" asp-action="Passwords">
+                            <span class="nav-icon nav-icon-key" aria-hidden="true"></span>
+                            Şifre Yönetimi
+                        </a>
+                    }
+                    else if (User.IsInRole(AppRoles.Teacher))
                     {
                         <a class="sidebar-link @(controllerName == "Teacher" && actionName == "Dashboard" ? "active" : "")" asp-controller="Teacher" asp-action="Dashboard">
                             <span class="nav-icon nav-icon-dashboard" aria-hidden="true"></span>
@@ -49,6 +68,10 @@
                         <a class="sidebar-link @(controllerName == "Teacher" && actionName == "ImportStudents" ? "active" : "")" asp-controller="Teacher" asp-action="ImportStudents">
                             <span class="nav-icon nav-icon-import" aria-hidden="true"></span>
                             Excel Aktarım
+                        </a>
+                        <a class="sidebar-link @(controllerName == "Teacher" && actionName == "Announcements" ? "active" : "")" asp-controller="Teacher" asp-action="Announcements">
+                            <span class="nav-icon nav-icon-announcement" aria-hidden="true"></span>
+                            Duyurular
                         </a>
                     }
                     else if (User.IsInRole(AppRoles.Student))

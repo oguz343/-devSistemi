@@ -10,6 +10,8 @@ public class ImportedStudentResultViewModel
 
     public string? ParentUserName { get; set; }
 
+    public string? TemporaryStudentPassword { get; set; }
+
     public string? TemporaryParentPassword { get; set; }
 
     public bool IsSuccess { get; set; }

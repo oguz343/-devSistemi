@@ -1,0 +1,51 @@
+@model IReadOnlyList<TeacherListItemViewModel>
+@{
+    ViewData["Title"] = "Öğretmen Yönetimi";
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Öğretmen Yönetimi</h1>
+        <p>Öğretmen hesaplarını ve branş atamalarını yönetin.</p>
+    </div>
+    <a asp-action="CreateTeacher" class="btn btn-primary">Öğretmen Ekle</a>
+</div>
+
+<section class="content-panel">
+    @if (!Model.Any())
+    {
+        <p class="text-muted mb-0">Henüz öğretmen hesabı yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Ad Soyad</th>
+                        <th>Kullanıcı Adı</th>
+                        <th>E-posta</th>
+                        <th>Branş</th>
+                        <th>Ödev</th>
+                        <th class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var teacher in Model)
+                    {
+                        <tr>
+                            <td>@teacher.FullName</td>
+                            <td>@teacher.UserName</td>
+                            <td>@teacher.Email</td>
+                            <td>@teacher.BranchSubjectName</td>
+                            <td>@teacher.AssignmentCount</td>
+                            <td class="text-end">
+                                <a asp-action="EditTeacher" asp-route-id="@teacher.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

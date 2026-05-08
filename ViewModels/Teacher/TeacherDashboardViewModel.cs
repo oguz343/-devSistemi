@@ -10,5 +10,9 @@ public class TeacherDashboardViewModel
 
     public int UngradedSubmissionCount { get; set; }
 
+    public int PendingPasswordRequestCount { get; set; }
+
     public List<TeacherAssignmentSummaryViewModel> RecentAssignments { get; set; } = new List<TeacherAssignmentSummaryViewModel>();
+
+    public List<PasswordResetRequestListItemViewModel> RecentPasswordRequests { get; set; } = new List<PasswordResetRequestListItemViewModel>();
 }

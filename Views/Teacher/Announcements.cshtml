@@ -1,0 +1,80 @@
+@model TeacherAnnouncementsViewModel
+@{
+    ViewData["Title"] = "Duyurular";
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Duyurular</h1>
+        <p>Sınıflara gösterilecek kısa duyuruları yayınlayın.</p>
+    </div>
+    <a asp-action="Dashboard" class="btn btn-outline-primary">Panele Dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-5">
+        <section class="content-panel">
+            <h2 class="h5 mb-3">Duyuru Yayınla</h2>
+            <form asp-action="CreateAnnouncement" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label asp-for="Form.Grade" class="form-label"></label>
+                        <select asp-for="Form.Grade" asp-items="Model.Form.GradeOptions" class="form-select">
+                            <option value="">Seçin</option>
+                        </select>
+                        <span asp-validation-for="Form.Grade" class="text-danger small"></span>
+                    </div>
+                    <div class="col-6">
+                        <label asp-for="Form.Branch" class="form-label"></label>
+                        <select asp-for="Form.Branch" asp-items="Model.Form.BranchOptions" class="form-select">
+                            <option value="">Seçin</option>
+                        </select>
+                        <span asp-validation-for="Form.Branch" class="text-danger small"></span>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label asp-for="Form.Message" class="form-label"></label>
+                    <textarea asp-for="Form.Message" rows="5" class="form-control"></textarea>
+                    <span asp-validation-for="Form.Message" class="text-danger small"></span>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Yayınla</button>
+            </form>
+        </section>
+    </div>
+    <div class="col-12 col-lg-7">
+        <section class="content-panel">
+            <h2 class="h5 mb-3">Yayınlanan Duyurular</h2>
+            @if (!Model.Announcements.Any())
+            {
+                <p class="text-muted mb-0">Henüz duyuru yayınlanmadı.</p>
+            }
+            else
+            {
+                <div class="list-group list-group-flush">
+                    @foreach (var announcement in Model.Announcements)
+                    {
+                        <div class="list-group-item px-0">
+                            <div class="d-flex justify-content-between align-items-start gap-3">
+                                <div>
+                                    <div class="d-flex flex-wrap gap-2 mb-2">
+                                        <span class="badge text-bg-secondary">@announcement.ClassName</span>
+                                        <span class="small text-muted">@announcement.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+                                    </div>
+                                    <p class="mb-0">@announcement.Message</p>
+                                </div>
+                                <form asp-action="DeleteAnnouncement" asp-route-id="@announcement.Id" method="post" onsubmit="return confirm('Bu duyuruyu silmek istediğinize emin misiniz?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

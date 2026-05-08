@@ -36,10 +36,12 @@ public class StudentController : Controller
         }
 
         var assignments = await GetAssignmentsForStudentAsync(student);
+        var announcements = await GetAnnouncementsForStudentAsync(student);
         var model = new StudentDashboardViewModel
         {
             StudentFullName = student.FullName,
             ClassName = student.ClassName,
+            Announcements = announcements,
             Assignments = assignments
         };
 
@@ -127,6 +129,27 @@ public class StudentController : Controller
         TempData["Success"] = "Ödev tesliminiz kaydedildi.";
 
         return RedirectToAction(nameof(AssignmentDetails), new { id = model.AssignmentId });
+    }
+
+    private async Task<List<StudentAnnouncementViewModel>> GetAnnouncementsForStudentAsync(ApplicationUser student)
+    {
+        if (string.IsNullOrWhiteSpace(student.ClassName))
+        {
+            return new List<StudentAnnouncementViewModel>();
+        }
+
+        return await _context.Announcements
+            .Include(announcement => announcement.Teacher)
+            .Where(announcement => announcement.IsActive && announcement.ClassName == student.ClassName)
+            .OrderByDescending(announcement => announcement.CreatedAt)
+            .Take(5)
+            .Select(announcement => new StudentAnnouncementViewModel
+            {
+                Message = announcement.Message,
+                TeacherFullName = announcement.Teacher.FullName,
+                CreatedAt = announcement.CreatedAt
+            })
+            .ToListAsync();
     }
 
     private async Task<List<StudentAssignmentListItemViewModel>> GetAssignmentsForStudentAsync(ApplicationUser student)

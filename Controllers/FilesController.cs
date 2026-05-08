@@ -69,6 +69,11 @@ public class FilesController : Controller
             return false;
         }
 
+        if (User.IsInRole(AppRoles.Admin))
+        {
+            return true;
+        }
+
         if (User.IsInRole(AppRoles.Teacher))
         {
             return assignment.TeacherId == user.Id;
@@ -93,6 +98,11 @@ public class FilesController : Controller
         if (user is null)
         {
             return false;
+        }
+
+        if (User.IsInRole(AppRoles.Admin))
+        {
+            return true;
         }
 
         if (User.IsInRole(AppRoles.Teacher))

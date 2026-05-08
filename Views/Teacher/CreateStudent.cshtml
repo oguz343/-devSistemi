@@ -6,7 +6,7 @@
 <div class="page-heading">
     <div>
         <h1>Öğrenci Ekle</h1>
-        <p>Öğrenci ve veli hesabını tek form üzerinden oluşturun.</p>
+        <p>Öğrenci ve veli hesabını tek form üzerinden oluşturun. Verilen şifreler ilk girişten sonra değiştirilecektir.</p>
     </div>
     <a asp-action="Students" class="btn btn-outline-primary">Öğrencilere Dön</a>
 </div>
@@ -32,10 +32,19 @@
                         <input asp-for="StudentNumber" class="form-control" autocomplete="off" />
                         <span asp-validation-for="StudentNumber" class="text-danger small"></span>
                     </div>
-                    <div class="col-12 col-md-6">
-                        <label asp-for="ClassName" class="form-label"></label>
-                        <input asp-for="ClassName" class="form-control" placeholder="Örn. 10-A" autocomplete="off" />
-                        <span asp-validation-for="ClassName" class="text-danger small"></span>
+                    <div class="col-6 col-md-3">
+                        <label asp-for="Grade" class="form-label"></label>
+                        <select asp-for="Grade" asp-items="Model.GradeOptions" class="form-select">
+                            <option value="">Seçin</option>
+                        </select>
+                        <span asp-validation-for="Grade" class="text-danger small"></span>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label asp-for="Branch" class="form-label"></label>
+                        <select asp-for="Branch" asp-items="Model.BranchOptions" class="form-select">
+                            <option value="">Seçin</option>
+                        </select>
+                        <span asp-validation-for="Branch" class="text-danger small"></span>
                     </div>
                     <div class="col-12 col-md-6">
                         <label asp-for="Password" class="form-label"></label>

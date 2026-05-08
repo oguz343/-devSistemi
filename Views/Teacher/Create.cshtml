@@ -29,10 +29,19 @@
                         </select>
                         <span asp-validation-for="SubjectId" class="text-danger small"></span>
                     </div>
-                    <div class="col-12 col-md-6">
-                        <label asp-for="ClassName" class="form-label"></label>
-                        <input asp-for="ClassName" class="form-control" placeholder="Örn. 10-A" />
-                        <span asp-validation-for="ClassName" class="text-danger small"></span>
+                    <div class="col-6 col-md-3">
+                        <label asp-for="Grade" class="form-label"></label>
+                        <select asp-for="Grade" asp-items="Model.GradeOptions" class="form-select">
+                            <option value="">Seçin</option>
+                        </select>
+                        <span asp-validation-for="Grade" class="text-danger small"></span>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label asp-for="Branch" class="form-label"></label>
+                        <select asp-for="Branch" asp-items="Model.BranchOptions" class="form-select">
+                            <option value="">Seçin</option>
+                        </select>
+                        <span asp-validation-for="Branch" class="text-danger small"></span>
                     </div>
                     <div class="col-12 col-md-6">
                         <label asp-for="DueDate" class="form-label"></label>

@@ -14,6 +14,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Subject> Subjects => Set<Subject>();
     public DbSet<Assignment> Assignments => Set<Assignment>();
     public DbSet<Submission> Submissions => Set<Submission>();
+    public DbSet<PasswordResetRequest> PasswordResetRequests => Set<PasswordResetRequest>();
+    public DbSet<Announcement> Announcements => Set<Announcement>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -22,11 +24,17 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<ApplicationUser>(entity =>
         {
             entity.HasIndex(user => user.StudentNumber).IsUnique();
+            entity.Property(user => user.MustChangePassword).HasDefaultValue(false);
 
             entity.HasOne(user => user.Parent)
                 .WithMany(parent => parent.Children)
                 .HasForeignKey(user => user.ParentId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(user => user.BranchSubject)
+                .WithMany(subject => subject.Teachers)
+                .HasForeignKey(user => user.BranchSubjectId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         builder.Entity<Subject>(entity =>
@@ -72,6 +80,41 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.HasOne(submission => submission.Student)
                 .WithMany(user => user.Submissions)
                 .HasForeignKey(submission => submission.StudentId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<PasswordResetRequest>(entity =>
+        {
+            entity.HasIndex(request => request.StudentId);
+            entity.HasIndex(request => request.IsCompleted);
+
+            entity.HasOne(request => request.Student)
+                .WithMany()
+                .HasForeignKey(request => request.StudentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(request => request.CompletedByTeacher)
+                .WithMany()
+                .HasForeignKey(request => request.CompletedByTeacherId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(request => request.CompletedByAdmin)
+                .WithMany()
+                .HasForeignKey(request => request.CompletedByAdminId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<Announcement>(entity =>
+        {
+            entity.Property(announcement => announcement.ClassName).HasMaxLength(30).IsRequired();
+            entity.Property(announcement => announcement.Message).HasMaxLength(1000).IsRequired();
+
+            entity.HasIndex(announcement => announcement.ClassName);
+            entity.HasIndex(announcement => announcement.IsActive);
+
+            entity.HasOne(announcement => announcement.Teacher)
+                .WithMany()
+                .HasForeignKey(announcement => announcement.TeacherId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }
